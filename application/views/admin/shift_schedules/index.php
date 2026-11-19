@@ -209,7 +209,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // Grid
         let h = '<thead><tr><th class="emp-col">Karyawan</th>';
         state.days.forEach(d => {
-            const we = (d.dow === 0 || d.dow === 6) ? ' weekend' : '';
+            const we = (d.dow === 0) ? ' weekend' : '';
             h += '<th class="' + we.trim() + '">' + d.d + '<br><span style="font-weight:400">' + DOW[d.dow] + '</span></th>';
         });
         h += '</tr></thead><tbody>';
