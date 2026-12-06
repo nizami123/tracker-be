@@ -23,7 +23,11 @@
             Kotak kosong = belum dijadwalkan (aplikasi memakai jam default 08:00 - 16:30). Jadwal tidak mempengaruhi proses absen.
         </p>
     </div>
-    <button class="btn btn-at-primary" id="btnBulk" <?= empty($tablesReady) ? 'disabled' : '' ?>><i class="bi bi-arrow-repeat me-1"></i>Atur Massal / Rotasi</button>
+    <div class="d-flex gap-2 flex-wrap">
+        <button class="btn btn-outline-secondary" id="btnTemplate" <?= empty($tablesReady) ? 'disabled' : '' ?>><i class="bi bi-download me-1"></i>Template Import</button>
+        <button class="btn btn-outline-secondary" id="btnImport" <?= empty($tablesReady) ? 'disabled' : '' ?>><i class="bi bi-upload me-1"></i>Import</button>
+        <button class="btn btn-at-primary" id="btnBulk" <?= empty($tablesReady) ? 'disabled' : '' ?>><i class="bi bi-arrow-repeat me-1"></i>Atur Massal / Rotasi</button>
+    </div>
 </div>
 
 <?php if (empty($tablesReady)): ?>
@@ -144,6 +148,47 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
                     <button type="submit" class="btn btn-at-primary" id="bSubmit">Terapkan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: import Excel -->
+<div class="modal fade" id="importModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="importForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Import Jadwal Shift (Excel)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <ol class="small ps-3 mb-3">
+                        <li>Klik <a href="#" id="impTemplateLink"><strong>unduh template</strong></a> untuk kantor &amp; bulan yang sedang dipilih (sudah berisi karyawan dan jadwal saat ini).</li>
+                        <li>Buka di Excel, isi tiap kotak tanggal dengan <strong>kode shift</strong> (ada dropdown; daftar kode ada di sheet <em>Petunjuk</em>), <strong>OFF</strong> untuk libur, <strong>-</strong> untuk menghapus jadwal. Kotak kosong = tidak diubah.</li>
+                        <li>Simpan sebagai <strong>.xlsx</strong> (format Excel biasa), unggah di sini, klik <strong>Periksa File</strong>, lalu <strong>Import</strong>.</li>
+                    </ol>
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            <label class="form-label small fw-bold">File Excel (.xlsx) *</label>
+                            <input type="file" class="form-control" id="impFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+                            <div class="form-text">Maksimal 2 MB. Import berlaku untuk kantor yang sedang dipilih di atas.</div>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small fw-bold">Jika sudah ada jadwal</label>
+                            <select class="form-select" id="impOverwrite">
+                                <option value="1">Timpa (tanda - menghapus jadwal)</option>
+                                <option value="0">Lewati (hanya isi yang kosong)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="impResult" class="mt-3"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-outline-secondary" id="impCheck">Periksa File</button>
+                    <button type="submit" class="btn btn-at-primary" id="impSubmit" disabled>Import</button>
                 </div>
             </form>
         </div>
@@ -365,6 +410,104 @@ document.addEventListener('DOMContentLoaded', function () {
                     err.textContent = res.message; err.classList.remove('d-none');
                 }
             }).catch(() => { btn.disabled = false; });
+    });
+
+    // ---- template & import Excel ----
+    const importModal = new bootstrap.Modal(document.getElementById('importModal'));
+    const impFile = document.getElementById('impFile');
+    const impOverwrite = document.getElementById('impOverwrite');
+    const impResult = document.getElementById('impResult');
+    const impCheck = document.getElementById('impCheck');
+    const impSubmit = document.getElementById('impSubmit');
+
+    function downloadTemplate(e) {
+        if (e) e.preventDefault();
+        if (!fOffice.value) return;
+        window.location.href = ADMIN_BASE_URL + 'admin/shift_schedules/template?office_id=' +
+            encodeURIComponent(fOffice.value) + '&month=' + encodeURIComponent(fMonth.value);
+    }
+    document.getElementById('btnTemplate').addEventListener('click', downloadTemplate);
+    document.getElementById('impTemplateLink').addEventListener('click', downloadTemplate);
+
+    function resetImport() { impResult.innerHTML = ''; impSubmit.disabled = true; }
+    document.getElementById('btnImport').addEventListener('click', function () {
+        impFile.value = '';
+        impOverwrite.value = '1';
+        resetImport();
+        importModal.show();
+    });
+    impFile.addEventListener('change', resetImport);
+    impOverwrite.addEventListener('change', resetImport);
+
+    function sendImport(dryRun) {
+        if (!impFile.files.length) {
+            impResult.innerHTML = '<div class="alert alert-danger py-2 small mb-0">Pilih file Excel (.xlsx) terlebih dahulu.</div>';
+            return Promise.resolve(null);
+        }
+        const fd = new FormData();
+        fd.append('office_id', fOffice.value);
+        fd.append('overwrite', impOverwrite.value);
+        fd.append('dry_run', dryRun ? '1' : '0');
+        fd.append('file', impFile.files[0]);
+        return fetch(ADMIN_BASE_URL + 'admin/shift_schedules/import_xlsx', { method: 'POST', body: fd })
+            .then(r => r.json().catch(() => ({ success: false, message: 'Respons server tidak valid.' })));
+    }
+
+    function showErrors(res) {
+        let h = '<div class="alert alert-danger small mb-0"><strong>' + esc(res.message) + '</strong>';
+        if (res.errors && res.errors.length) {
+            h += '<ul class="mb-0 mt-2 ps-3">' + res.errors.map(m => '<li>' + esc(m) + '</li>').join('') + '</ul>';
+            if (res.errors_total > res.errors.length) {
+                h += '<div class="mt-1">...dan ' + (res.errors_total - res.errors.length) + ' masalah lainnya.</div>';
+            }
+        }
+        impResult.innerHTML = h + '</div>';
+    }
+
+    impCheck.addEventListener('click', function () {
+        impSubmit.disabled = true;
+        impCheck.disabled = true;
+        impResult.innerHTML = '<span class="text-gray small">Memeriksa...</span>';
+        sendImport(true).then(res => {
+            impCheck.disabled = false;
+            if (!res) return;
+            if (!res.success) { showErrors(res); return; }
+            const m = res.summary;
+            let h = '<div class="alert alert-success small mb-0"><strong>' + esc(res.message) + '</strong><ul class="mb-0 mt-2 ps-3">' +
+                '<li>' + m.employees + ' karyawan, tanggal ' + esc(m.date_from) + ' s/d ' + esc(m.date_to) + '</li>' +
+                '<li>' + m.cells_new + ' jadwal baru' +
+                (m.cells_replace ? ', ' + m.cells_replace + ' menimpa jadwal lama' : '') +
+                (m.cells_skipped ? ', ' + m.cells_skipped + ' dilewati (sudah terisi)' : '') + '</li>' +
+                (m.cells_clear ? '<li>' + m.cells_clear + ' jadwal akan dihapus</li>' : '') +
+                (m.clears_ignored ? '<li>' + m.clears_ignored + ' tanda "-" diabaikan (mode Lewati)</li>' : '') +
+                '</ul></div>';
+            impResult.innerHTML = h;
+            impSubmit.disabled = false;
+        }).catch(() => {
+            impCheck.disabled = false;
+            impResult.innerHTML = '<div class="alert alert-danger py-2 small mb-0">Gagal menghubungi server.</div>';
+        });
+    });
+
+    document.getElementById('importForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (impSubmit.disabled) return;
+        impSubmit.disabled = true;
+        impCheck.disabled = true;
+        sendImport(false).then(res => {
+            impCheck.disabled = false;
+            if (!res) return;
+            if (res.success) {
+                impResult.innerHTML = '<div class="alert alert-success small mb-0"><strong>' + esc(res.message) + '</strong></div>';
+                impFile.value = '';
+                load();
+            } else {
+                showErrors(res);
+            }
+        }).catch(() => {
+            impCheck.disabled = false;
+            impResult.innerHTML = '<div class="alert alert-danger py-2 small mb-0">Gagal menghubungi server.</div>';
+        });
     });
 
     load();

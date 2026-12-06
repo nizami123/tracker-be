@@ -212,6 +212,49 @@ class Shift_model extends CI_Model
         return $this->db->trans_status() === false ? 0 : $written;
     }
 
+    /**
+     * Import jadwal dari file: tulis $sets dan (bila $overwrite) hapus $clears,
+     * semuanya dalam SATU transaksi — gagal sebagian = tidak ada yang berubah.
+     * $sets   = list of array(employee_id, date, shift_id|null)
+     * $clears = list of array(employee_id, date)
+     * Mengembalikan array('written' => n, 'cleared' => n), atau null bila transaksi gagal.
+     */
+    public function importSchedule(array $sets, array $clears, bool $overwrite, ?int $adminId): ?array
+    {
+        $now = now_datetime();
+        $written = 0;
+        $cleared = 0;
+
+        $this->db->trans_start();
+        foreach ($sets as $c) {
+            list($employeeId, $date, $shiftId) = $c;
+            if ($overwrite) {
+                $this->db->query(
+                    'INSERT INTO employee_shift_schedules (employee_id, schedule_date, shift_id, created_by, created_at)
+                     VALUES (?, ?, ?, ?, ?)
+                     ON DUPLICATE KEY UPDATE shift_id = VALUES(shift_id), created_by = VALUES(created_by), updated_at = ?',
+                    array($employeeId, $date, $shiftId, $adminId, $now, $now)
+                );
+            } else {
+                $this->db->query(
+                    'INSERT IGNORE INTO employee_shift_schedules (employee_id, schedule_date, shift_id, created_by, created_at)
+                     VALUES (?, ?, ?, ?, ?)',
+                    array($employeeId, $date, $shiftId, $adminId, $now)
+                );
+            }
+            if ($this->db->affected_rows() > 0) $written++;
+        }
+        if ($overwrite) {
+            foreach ($clears as $c) {
+                $this->db->where('employee_id', $c[0])->where('schedule_date', $c[1])->delete('employee_shift_schedules');
+                if ($this->db->affected_rows() > 0) $cleared++;
+            }
+        }
+        $this->db->trans_complete();
+
+        return $this->db->trans_status() === false ? null : array('written' => $written, 'cleared' => $cleared);
+    }
+
     // ------------------------------------------------------------
     // Jadwal (Android / API)
     // ------------------------------------------------------------
