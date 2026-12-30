@@ -62,8 +62,7 @@ class Admin_visit_model extends CI_Model
         if ($officeId) $this->db->where('e.office_id', $officeId);
         return $this->db->get()->result_array();
     }
-
-    /** Laporan: baris detail + rekap per karyawan untuk satu periode. */
+    
     public function report(string $from, string $to, ?int $officeId, ?int $employeeId): array
     {
         $this->db->select('v.*, e.name AS employee_name, e.employee_code, e.role, f.name AS office_name,
