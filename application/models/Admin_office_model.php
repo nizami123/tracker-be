@@ -50,6 +50,7 @@ class Admin_office_model extends CI_Model
     public function delete(int $id): bool
     {
         if ($this->hasEmployees($id)) return false;
+        if ($this->db->table_exists('outlets') && $this->db->where('office_id', $id)->count_all_results('outlets') > 0) return false;
         $this->db->where('id', $id)->delete('offices');
         return true;
     }

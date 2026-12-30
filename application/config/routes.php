@@ -72,6 +72,11 @@ $route['api/attendance/history']['get']    = 'api/attendance/history';
 // --- Shifts (jadwal shift karyawan; read-only, tidak mempengaruhi absensi) ---
 $route['api/shifts/my']['get'] = 'api/shifts/my';
 
+// --- Kunjungan outlet (SALES & DRIVER) ---
+$route['api/visits/today']['get']      = 'api/visits/today';
+$route['api/visits/check-in']['post']  = 'api/visits/check_in';
+$route['api/visits/check-out']['post'] = 'api/visits/check_out';
+
 // --- Tracking ---
 $route['api/tracking/sync']['post']        = 'api/tracking/sync';
 $route['api/tracking/(:num)']['get']       = 'api/tracking/for_attendance/$1';

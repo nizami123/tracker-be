@@ -17,7 +17,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  */
 class Admin_incident_model extends CI_Model
 {
-    private const ROLES = array('EMPLOYEE', 'DRIVER');
+    private const ROLES = array('EMPLOYEE', 'DRIVER', 'SALES');
 
     /** Jam otomatis yang dicatat untuk semua karyawan, menurut jenis kendala. */
     public const TIMES = array('CHECK_IN' => '07:50:00', 'CHECK_OUT' => '17:00:00');

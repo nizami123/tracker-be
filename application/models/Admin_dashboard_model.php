@@ -29,7 +29,7 @@ class Admin_dashboard_model extends CI_Model
 {
     public function totalKaryawan(?int $officeId): int
     {
-        $q = $this->db->where('status', 'ACTIVE')->where_in('role', array('EMPLOYEE', 'DRIVER'));
+        $q = $this->db->where('status', 'ACTIVE')->where_in('role', array('EMPLOYEE', 'DRIVER', 'SALES'));
         if ($officeId) $q->where('office_id', $officeId);
         return (int) $q->count_all_results('employees');
     }

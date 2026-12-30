@@ -10,7 +10,7 @@ require_once APPPATH . 'core/MY_Admin_Controller.php';
  */
 class Employees extends MY_Admin_Controller
 {
-    private $roles = array('EMPLOYEE', 'DRIVER');
+    private $roles = array('EMPLOYEE', 'DRIVER', 'SALES');
 
     public function __construct()
     {

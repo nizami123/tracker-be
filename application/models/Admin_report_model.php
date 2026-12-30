@@ -222,7 +222,7 @@ class Admin_report_model extends CI_Model
         $this->db->select('employees.id, employees.name, employees.employee_code, employees.nip, employees.position, employees.office_id, offices.name as office_name, offices.timezone as office_timezone')
             ->from('employees')
             ->join('offices', 'offices.id = employees.office_id')
-            ->where_in('employees.role', array('EMPLOYEE', 'DRIVER'))
+            ->where_in('employees.role', array('EMPLOYEE', 'DRIVER', 'SALES'))
             ->order_by('offices.name', 'ASC')
             ->order_by('employees.name', 'ASC');
 

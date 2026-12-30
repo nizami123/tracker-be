@@ -585,7 +585,7 @@ class Shift_schedules extends MY_Admin_Controller
     {
         if ($employeeId <= 0) return null;
         $emp = $this->db->select('id, office_id, role, status')->where('id', $employeeId)->get('employees')->row_array();
-        if (!$emp || !in_array($emp['role'], array('EMPLOYEE', 'DRIVER'), true) || $emp['status'] !== 'ACTIVE') return null;
+        if (!$emp || !in_array($emp['role'], array('EMPLOYEE', 'DRIVER', 'SALES'), true) || $emp['status'] !== 'ACTIVE') return null;
         $scope = $this->officeScope();
         if ($scope !== null && (int) $emp['office_id'] !== $scope) return null;
         return $emp;

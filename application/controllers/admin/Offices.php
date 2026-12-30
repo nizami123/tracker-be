@@ -122,7 +122,7 @@ class Offices extends MY_Admin_Controller
         }
         $ok = $this->Admin_office_model->delete((int) $id);
         if (!$ok) {
-            return $this->json(array('success' => false, 'message' => 'Kantor tidak bisa dihapus karena masih memiliki karyawan. Nonaktifkan saja.'), 409);
+            return $this->json(array('success' => false, 'message' => 'Kantor tidak bisa dihapus karena masih memiliki karyawan/outlet. Nonaktifkan saja.'), 409);
         }
         $this->json(array('success' => true, 'message' => 'Kantor dihapus'));
     }

@@ -23,6 +23,7 @@ $active = $activeMenu ?? '';
             <div class="nav-section-title">Master Data</div>
             <?php at_nav_link('master_kantor', $active, 'admin/offices', 'bi-building', 'Kantor'); ?>
             <?php at_nav_link('master_karyawan', $active, 'admin/employees', 'bi-people', 'Karyawan'); ?>
+            <?php at_nav_link('master_outlet', $active, 'admin/outlets', 'bi-shop', 'Outlet'); ?>
             <?php at_nav_link('master_kendaraan', $active, 'admin/vehicles', 'bi-truck', 'Kendaraan'); ?>
             <?php at_nav_link('master_admin', $active, 'admin/admin_users', 'bi-shield-lock', 'User Admin'); ?>
             <?php at_nav_link('master_libur', $active, 'admin/holidays', 'bi-calendar-x', 'Hari Libur'); ?>
@@ -32,6 +33,9 @@ $active = $activeMenu ?? '';
             <?php at_nav_link('jadwal_shift', $active, 'admin/shift_schedules', 'bi-calendar-week', 'Jadwal Shift'); ?>
             <?php at_nav_link('history_absensi', $active, 'admin/attendances', 'bi-calendar-check', 'History Absensi'); ?>
             <?php at_nav_link('tracking_karyawan', $active, 'admin/attendance_tracking', 'bi-geo-alt', 'Tracking Karyawan'); ?>
+
+            <div class="nav-section-title">Kunjungan</div>
+            <?php at_nav_link('jadwal_kunjungan', $active, 'admin/visit_schedules', 'bi-pin-map', 'Jadwal Kunjungan'); ?>
 
             <div class="nav-section-title">Pengajuan</div>
             <?php at_nav_link('pengajuan', $active, 'admin/requests?status=PENDING', 'bi-file-earmark-text', 'Pengajuan'); ?>
