@@ -23,7 +23,7 @@ export function trackingTab(view, ctx) {
     const err = EmployeeTracker.error;
     const denied = err && err.code === 1;
     const role = emp.role;
-    const na = !['EMPLOYEE', 'DRIVER'].includes(role);
+    const na = !['EMPLOYEE', 'DRIVER', 'SALES'].includes(role);
     body.innerHTML = `
     <div class="card center" style="padding:28px 20px">
       <div class="muted">${icon('pin', 44)}</div>

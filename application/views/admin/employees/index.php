@@ -1,7 +1,7 @@
 <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
     <div>
         <h4 class="fw-bold mb-0">Master Karyawan</h4>
-        <p class="text-gray small mb-0">Kelola akun karyawan (EMPLOYEE) dan driver (DRIVER).</p>
+        <p class="text-gray small mb-0">Kelola akun karyawan (EMPLOYEE), driver/sopir (DRIVER), dan sales (SALES).</p>
     </div>
     <button class="btn btn-at-primary" id="btnAddEmployee"><i class="bi bi-plus-lg me-1"></i>Tambah Karyawan</button>
 </div>
@@ -47,6 +47,7 @@
                             <select class="form-select" name="role" id="empRole" required>
                                 <option value="EMPLOYEE">Employee</option>
                                 <option value="DRIVER">Driver</option>
+                                <option value="SALES">Sales</option>
                             </select>
                         </div>
                         <div class="col-md-6">

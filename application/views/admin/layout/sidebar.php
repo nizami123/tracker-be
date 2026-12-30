@@ -1,14 +1,50 @@
 <?php
-// Small local helper so each <a> below stays a one-liner.
+// Small local helper so each menu item below stays a one-liner.
 if (!function_exists('at_nav_link')) {
     function at_nav_link(string $key, string $active, string $url, string $icon, string $label): void
     {
         $isActive = ($active === $key) ? ' active' : '';
-        echo '<a href="' . site_url($url) . '" class="nav-link' . $isActive . '">'
-            . '<i class="bi ' . $icon . '"></i><span>' . $label . '</span></a>';
+        echo '<li><a href="' . site_url($url) . '" class="nav-link' . $isActive . '">'
+            . '<i class="bi ' . $icon . '"></i><span>' . $label . '</span></a></li>';
     }
 }
 $active = $activeMenu ?? '';
+
+// Grup menu: judul => array(ikon, daftar item [key, url, ikon, label]).
+$groups = array(
+    'Master Data' => array('bi-database', array(
+        array('master_kantor', 'admin/offices', 'bi-building', 'Kantor'),
+        array('master_karyawan', 'admin/employees', 'bi-people', 'Karyawan'),
+        array('master_outlet', 'admin/outlets', 'bi-shop', 'Outlet'),
+        array('master_kendaraan', 'admin/vehicles', 'bi-truck', 'Kendaraan'),
+        array('master_admin', 'admin/admin_users', 'bi-shield-lock', 'User Admin'),
+        array('master_libur', 'admin/holidays', 'bi-calendar-x', 'Hari Libur'),
+        array('master_shift', 'admin/shifts', 'bi-clock', 'Master Shift'),
+    )),
+    'Absensi' => array('bi-calendar-check', array(
+        array('jadwal_shift', 'admin/shift_schedules', 'bi-calendar-week', 'Jadwal Shift'),
+        array('history_absensi', 'admin/attendances', 'bi-calendar-check', 'History Absensi'),
+        array('tracking_karyawan', 'admin/attendance_tracking', 'bi-geo-alt', 'Tracking Karyawan'),
+    )),
+    'Kunjungan' => array('bi-pin-map', array(
+        array('jadwal_kunjungan', 'admin/visit_schedules', 'bi-pin-map', 'Jadwal Kunjungan'),
+    )),
+    'Pengajuan' => array('bi-file-earmark-text', array(
+        array('pengajuan', 'admin/requests?status=PENDING', 'bi-file-earmark-text', 'Pengajuan'),
+        array('riwayat_pengajuan', 'admin/requests', 'bi-clock-history', 'Riwayat Pengajuan'),
+    )),
+    'Pengiriman Kendaraan' => array('bi-truck', array(
+        array('history_pengiriman', 'admin/deliveries', 'bi-truck-front', 'History Pengiriman'),
+        array('tracking_kendaraan', 'admin/delivery_tracking', 'bi-signpost-2', 'Tracking Kendaraan'),
+    )),
+    'Laporan' => array('bi-bar-chart', array(
+        array('laporan_absensi', 'admin/reports/attendance', 'bi-bar-chart', 'Laporan Absensi'),
+        array('laporan_kalender_absensi', 'admin/reports/attendance_calendar', 'bi-calendar3-week', 'Kalender Absensi'),
+        array('laporan_pengajuan', 'admin/reports/requests', 'bi-bar-chart', 'Laporan Pengajuan'),
+        array('laporan_pengiriman', 'admin/reports/deliveries', 'bi-bar-chart', 'Laporan Pengiriman'),
+        array('laporan_kunjungan', 'admin/visit_reports', 'bi-bar-chart', 'Laporan Kunjungan'),
+    )),
+);
 ?>
 <div class="offcanvas-lg offcanvas-start at-sidebar" tabindex="-1" id="atSidebar" aria-labelledby="atSidebarLabel">
     <div class="offcanvas-header d-lg-none border-bottom">
@@ -16,42 +52,29 @@ $active = $activeMenu ?? '';
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#atSidebar"></button>
     </div>
     <div class="offcanvas-body d-flex flex-column p-0">
-        <nav class="nav flex-column py-2">
-            <?php at_nav_link('dashboard', $active, 'admin/dashboard', 'bi-speedometer2', 'Dashboard'); ?>
-            <?php at_nav_link('monitoring_aktif', $active, 'admin/monitoring', 'bi-broadcast', 'Tracking Aktif'); ?>
+        <nav class="py-2">
+            <ul class="at-menu" id="atMenu">
+                <?php at_nav_link('dashboard', $active, 'admin/dashboard', 'bi-speedometer2', 'Dashboard'); ?>
+                <?php at_nav_link('monitoring_aktif', $active, 'admin/monitoring', 'bi-broadcast', 'Tracking Aktif'); ?>
 
-            <div class="nav-section-title">Master Data</div>
-            <?php at_nav_link('master_kantor', $active, 'admin/offices', 'bi-building', 'Kantor'); ?>
-            <?php at_nav_link('master_karyawan', $active, 'admin/employees', 'bi-people', 'Karyawan'); ?>
-            <?php at_nav_link('master_kendaraan', $active, 'admin/vehicles', 'bi-truck', 'Kendaraan'); ?>
-            <?php at_nav_link('master_admin', $active, 'admin/admin_users', 'bi-shield-lock', 'User Admin'); ?>
-            <?php at_nav_link('master_libur', $active, 'admin/holidays', 'bi-calendar-x', 'Hari Libur'); ?>
-            <?php at_nav_link('master_shift', $active, 'admin/shifts', 'bi-clock', 'Master Shift'); ?>
+                <?php $no = 0; foreach ($groups as $title => [$icon, $items]): $no++; $open = in_array($active, array_column($items, 0), true); ?>
+                    <li>
+                        <button type="button" class="nav-link at-menu-toggle<?= $open ? '' : ' collapsed' ?>" data-bs-toggle="collapse" data-bs-target="#atGroup<?= $no ?>" aria-expanded="<?= $open ? 'true' : 'false' ?>">
+                            <i class="bi <?= $icon ?>"></i><span><?= $title ?></span><i class="bi bi-chevron-down at-menu-caret"></i>
+                        </button>
+                        <ul class="at-submenu collapse<?= $open ? ' show' : '' ?>" id="atGroup<?= $no ?>" data-bs-parent="#atMenu">
+                            <?php foreach ($items as [$key, $url, $itemIcon, $label]) at_nav_link($key, $active, $url, $itemIcon, $label); ?>
+                        </ul>
+                    </li>
+                <?php endforeach; ?>
 
-            <div class="nav-section-title">Absensi</div>
-            <?php at_nav_link('jadwal_shift', $active, 'admin/shift_schedules', 'bi-calendar-week', 'Jadwal Shift'); ?>
-            <?php at_nav_link('history_absensi', $active, 'admin/attendances', 'bi-calendar-check', 'History Absensi'); ?>
-            <?php at_nav_link('tracking_karyawan', $active, 'admin/attendance_tracking', 'bi-geo-alt', 'Tracking Karyawan'); ?>
-
-            <div class="nav-section-title">Pengajuan</div>
-            <?php at_nav_link('pengajuan', $active, 'admin/requests?status=PENDING', 'bi-file-earmark-text', 'Pengajuan'); ?>
-            <?php at_nav_link('riwayat_pengajuan', $active, 'admin/requests', 'bi-clock-history', 'Riwayat Pengajuan'); ?>
-
-            <div class="nav-section-title">Pengiriman Kendaraan</div>
-            <?php at_nav_link('history_pengiriman', $active, 'admin/deliveries', 'bi-truck-front', 'History Pengiriman'); ?>
-            <?php at_nav_link('tracking_kendaraan', $active, 'admin/delivery_tracking', 'bi-signpost-2', 'Tracking Kendaraan'); ?>
-
-            <div class="nav-section-title">Laporan</div>
-            <?php at_nav_link('laporan_absensi', $active, 'admin/reports/attendance', 'bi-bar-chart', 'Laporan Absensi'); ?>
-            <?php at_nav_link('laporan_kalender_absensi', $active, 'admin/reports/attendance_calendar', 'bi-calendar3-week', 'Kalender Absensi'); ?>
-            <?php at_nav_link('laporan_pengajuan', $active, 'admin/reports/requests', 'bi-bar-chart', 'Laporan Pengajuan'); ?>
-            <?php at_nav_link('laporan_pengiriman', $active, 'admin/reports/deliveries', 'bi-bar-chart', 'Laporan Pengiriman'); ?>
-
-            <div class="nav-section-title">Setting</div>
-            <?php at_nav_link('profil', $active, 'admin/profile', 'bi-person-circle', 'Profil'); ?>
-            <a href="<?= site_url('admin/auth/logout') ?>" class="nav-link text-danger">
-                <i class="bi bi-box-arrow-right"></i><span>Logout</span>
-            </a>
+                <?php at_nav_link('profil', $active, 'admin/profile', 'bi-person-circle', 'Profil'); ?>
+                <li>
+                    <a href="<?= site_url('admin/auth/logout') ?>" class="nav-link text-danger">
+                        <i class="bi bi-box-arrow-right"></i><span>Logout</span>
+                    </a>
+                </li>
+            </ul>
         </nav>
 
         <div class="mt-auto p-3">

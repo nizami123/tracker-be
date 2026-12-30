@@ -66,6 +66,9 @@ class Admin_employee_model extends CI_Model
         $counts += (int) $this->db->where('employee_id', $id)->count_all_results('attendances');
         $counts += (int) $this->db->where('driver_id', $id)->count_all_results('vehicle_deliveries');
         $counts += (int) $this->db->where('employee_id', $id)->count_all_results('attendance_requests');
+        if ($this->db->table_exists('outlet_visits')) {
+            $counts += (int) $this->db->where('employee_id', $id)->count_all_results('outlet_visits');
+        }
         return $counts > 0;
     }
 

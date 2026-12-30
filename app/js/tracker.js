@@ -158,7 +158,7 @@ async function permissionState() {
 /** Padanan EmployeeTrackingCoordinator.ensureTracking(): 'started'|'already'|'denied'|'na' */
 export async function ensureEmployeeTracking() {
   const emp = session.employee;
-  if (!session.isLoggedIn() || !emp || !['EMPLOYEE', 'DRIVER'].includes(emp.role)) return 'na';
+  if (!session.isLoggedIn() || !emp || !['EMPLOYEE', 'DRIVER', 'SALES'].includes(emp.role)) return 'na';
   if (await permissionState() === 'denied') {
     EmployeeTracker.error = { code: 1, message: 'Izin lokasi ditolak' }; emit();
     return 'denied';

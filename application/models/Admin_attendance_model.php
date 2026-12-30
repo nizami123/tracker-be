@@ -67,7 +67,7 @@ class Admin_attendance_model extends CI_Model
 
     public function getOptionsForFilter(?int $officeId): array
     {
-        $q = $this->db->select('id, name, employee_code')->where_in('role', array('EMPLOYEE', 'DRIVER'))->order_by('name', 'ASC');
+        $q = $this->db->select('id, name, employee_code')->where_in('role', array('EMPLOYEE', 'DRIVER', 'SALES'))->order_by('name', 'ASC');
         if ($officeId) $q->where('office_id', $officeId);
         return $q->get('employees')->result_array();
     }

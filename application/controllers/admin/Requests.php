@@ -141,7 +141,7 @@ class Requests extends MY_Admin_Controller
         $this->load->model('Admin_employee_model');
         $employee = $employeeId ? $this->Admin_employee_model->getById($employeeId) : null;
         // Karyawan harus berperan EMPLOYEE/DRIVER dan (untuk ADMIN_KANTOR) berada di kantornya sendiri.
-        if (!$employee || !in_array($employee['role'], array('EMPLOYEE', 'DRIVER'), true)
+        if (!$employee || !in_array($employee['role'], array('EMPLOYEE', 'DRIVER', 'SALES'), true)
             || ($this->officeScope() && (int) $employee['office_id'] !== $this->officeScope())) {
             return $this->json(array('success' => false, 'message' => 'Karyawan tidak ditemukan'), 404);
         }

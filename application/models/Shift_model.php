@@ -121,7 +121,7 @@ class Shift_model extends CI_Model
     {
         return $this->db->select('id, employee_code, name, position, role')
             ->where('office_id', $officeId)
-            ->where_in('role', array('EMPLOYEE', 'DRIVER'))
+            ->where_in('role', array('EMPLOYEE', 'DRIVER', 'SALES'))
             ->where('status', 'ACTIVE')
             ->order_by('name', 'ASC')
             ->get('employees')->result_array();
