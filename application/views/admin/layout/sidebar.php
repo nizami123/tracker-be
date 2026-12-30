@@ -50,12 +50,12 @@ $groups = array(
 /* Ditaruh di sini agar tidak tergantung cache admin.css. */
 .at-sidebar .at-menu, .at-sidebar .at-submenu { list-style: none; margin: 0; padding: 0; width: 100%; }
 .at-sidebar .at-menu li { width: 100%; }
-.at-sidebar .at-menu .nav-link { display: flex; align-items: center; gap: 10px; padding: 7px 14px; margin: 1px 10px; font-size: 13.5px; border-radius: 10px; text-decoration: none; }
+.at-sidebar .at-menu .nav-link { display: flex; align-items: center; gap: 12px; padding: 11px 16px; margin: 5px 12px; font-size: 14px; border-radius: 10px; text-decoration: none; }
 .at-sidebar .at-menu .nav-link i { font-size: 16px; width: 20px; text-align: center; }
-.at-sidebar .at-menu-toggle { width: calc(100% - 20px) !important; border: 0; background: transparent; text-align: left; }
+.at-sidebar .at-menu-toggle { width: calc(100% - 24px) !important; border: 0; background: transparent; text-align: left; }
 .at-sidebar .at-menu .at-menu-caret { margin-left: auto; font-size: 12px; transition: transform .2s; }
 .at-sidebar .at-menu-toggle.collapsed .at-menu-caret { transform: rotate(-90deg); }
-.at-sidebar .at-submenu .nav-link { padding-left: 28px; font-size: 13px; }
+.at-sidebar .at-submenu .nav-link { padding-left: 34px; font-size: 13.5px; }
 </style>
 <div class="offcanvas-lg offcanvas-start at-sidebar" tabindex="-1" id="atSidebar" aria-labelledby="atSidebarLabel">
     <div class="offcanvas-header d-lg-none border-bottom">
